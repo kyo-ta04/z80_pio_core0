@@ -35,7 +35,10 @@
 //
 #define NUM_DRIVE   2
 #define DRIVE_A_SIZE    0x40000u    // 256kB
-#define DRIVE_B_SIZE    0x40000u    // 256kB
+// Drive B holds a 650KB (665600 byte) CP/M disk image.
+// The partition is rounded up to 704KiB to leave room for
+// the metadata area at its end.
+#define DRIVE_B_SIZE    0xB0000u    // 704kB partition, 650KB image
 #endif
 
 #define SECTOR_SIZE         0x1000u    // 4 KiB

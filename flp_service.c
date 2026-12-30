@@ -10,6 +10,7 @@
 
 #include "hardware/sync.h"
 
+#include "cpm_disk_config.h"
 #include "flp_service.h"
 #include "flp_protocol.h"
 #include "io_shared.h"
@@ -18,12 +19,15 @@
 #include "flash_owner.h"
 
 //
-// CP/M IBM 3740 geometry.
+// Drive geometry (see cpm_disk_config.h).
 //
-#define FLP_DRIVE_COUNT     2u
-#define FLP_TRACK_COUNT    77u
-#define FLP_SECTOR_COUNT   26u
-#define FLP_SECTOR_SIZE   128u
+#define FLP_SECTOR_COUNT   CPM_SECTORS_PER_TRACK
+#define FLP_SECTOR_SIZE   CPM_SECTOR_SIZE
+
+//
+// Drive J: RAM disk (volatile, initialized to E5h at startup).
+//
+static uint8_t ram_disk[CPM_RAM_DISK_SIZE];
 
 #define FLP_MEMORY_SIZE 65536u
 
@@ -86,6 +90,11 @@ bool flp_service_init(void) {
 
     memset(&flp, 0, sizeof(flp));
 
+    //
+    // Empty CP/M directory / free space marker.
+    //
+    memset(ram_disk, 0xE5, sizeof(ram_disk));
+
     flp.state = FLP_STATE_IDLE;
 
     initialized = true;
@@ -137,14 +146,14 @@ static uint8_t flp_validate_request(void) {
     }
 
     // Drive validation.
-    if (flp.drive >= FLP_DRIVE_COUNT) {
+    if (!cpm_drive_valid(flp.drive)) {
 
         return FLP_ERR_DRIVE;
     }
 
     // CHS validation.
     if (flp.head != 0u ||
-        flp.track >= FLP_TRACK_COUNT ||
+        flp.track >= cpm_drive_tracks(flp.drive) ||
         flp.sector == 0u ||
         flp.sector > FLP_SECTOR_COUNT) {
 
@@ -163,8 +172,17 @@ static uint8_t flp_validate_request(void) {
         (uint32_t)flp.track * FLP_SECTOR_COUNT +
         (uint32_t)flp.sector - 1u;
 
-    // Additional lower-layer geometry check.
-    if (flp.lba >= drive_size[flp.drive]) {
+    // Additional geometry check.
+    // Drive J's last track is partial; flash drives are
+    // bounded by their partition size.
+    if (flp.drive == CPM_DRIVE_J) {
+
+        if (flp.lba >= CPM_RAM_DISK_SECTORS) {
+
+            return FLP_ERR_CHS;
+        }
+
+    } else if (flp.lba >= drive_size[flp.drive]) {
 
         return FLP_ERR_CHS;
     }
@@ -189,6 +207,28 @@ static void flp_publish_result(uint8_t error) {
     IO_VOLATILE(FLP_RESULT) = 1u;
 
     flp.state = FLP_STATE_WAIT_RESULT_ACK;
+}
+
+//
+// Drive J transfer: completes synchronously in SRAM.
+//
+static void flp_ram_transfer(void) {
+
+    uint8_t *ram_sector =
+        &ram_disk[flp.lba * FLP_SECTOR_SIZE];
+
+    if (flp.command == FLP_CMD_READ) {
+
+        memcpy(&mem[flp.dma_address],
+               ram_sector,
+               FLP_SECTOR_SIZE);
+
+    } else {
+
+        memcpy(ram_sector,
+               &mem[flp.dma_address],
+               FLP_SECTOR_SIZE);
+    }
 }
 
 //
@@ -260,9 +300,11 @@ void flp_service_poll(void) {
         IO_VOLATILE(FLP_ACK) = 1u;
 
         //
-        // Reject floppy requests during RAW sessions.
+        // Reject flash drive requests during RAW sessions.
+        // The RAM disk does not touch flash.
         //
-        if (flash_owner_get() == FLASH_OWNER_RAW) {
+        if (flp.drive != CPM_DRIVE_J &&
+            flash_owner_get() == FLASH_OWNER_RAW) {
             flp_publish_result(FLP_ERR_BUSY);
             break;
         }
@@ -272,6 +314,16 @@ void flp_service_poll(void) {
         if (flp.error != FLP_ERR_OK) {
 
             flp_publish_result(flp.error);
+            break;
+        }
+
+        //
+        // Drive J completes immediately.
+        //
+        if (flp.drive == CPM_DRIVE_J) {
+
+            flp_ram_transfer();
+            flp_publish_result(FLP_ERR_OK);
             break;
         }
 

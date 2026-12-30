@@ -522,14 +522,14 @@ void raw_test_get_stats(raw_test_stats_t *stats)
 #if RAW_TEST_LIMIT_WRITE_LAST_BLOCK
 
 #define RAW_M29_TEST_DRIVE 1u
-#define RAW_M29_TEST_OFFSET 0x0003F000u
+#define RAW_M29_TEST_OFFSET 0x000AF000u
 #define RAW_M29_TEST_ADDRESS 0x003FF000u
 
 _Static_assert(FLASH_SIZE == 0x00400000u,
                "MODE29 requires 4 MiB Flash");
 
-_Static_assert(DRIVE_B_SIZE == 0x00040000u,
-               "MODE29 requires 256 KiB Drive B");
+_Static_assert(DRIVE_B_SIZE == 0x000B0000u,
+               "MODE29 requires 704 KiB Drive B partition");
 
 _Static_assert(
     RAW_M29_TEST_OFFSET ==

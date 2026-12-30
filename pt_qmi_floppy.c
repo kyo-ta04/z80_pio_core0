@@ -130,14 +130,14 @@ static bool valid_request(int drive, uint32_t lba, const uint8_t *buffer) {
 // MODE34 destructive test limits.
 //
 #define M34_FLOPPY_TEST_DRIVE 1
-#define M34_FLOPPY_TEST_BASE 0x003C0000u
+#define M34_FLOPPY_TEST_BASE 0x00350000u
 #define M34_FLOPPY_TEST_ERASE_ADDR 0x003FF000u
 
 _Static_assert(FLASH_SIZE == 0x00400000u,
                "MODE34 requires 4 MiB Flash");
 
-_Static_assert(DRIVE_B_SIZE == 0x00040000u,
-               "MODE34 requires 256 KiB Drive B");
+_Static_assert(DRIVE_B_SIZE == 0x000B0000u,
+               "MODE34 requires 704 KiB Drive B partition");
 
 _Static_assert(DISK_METADATA_SIZE == 32u,
                "MODE34 requires 32-byte metadata");
@@ -182,13 +182,13 @@ static bool m34_floppy_write_allowed(
 
     case 128u:
 
-        return drive_size[drive] == 2047u &&
-               lba == 2046u;
+        return drive_size[drive] == 5631u &&
+               lba == 5630u;
 
     case 256u:
 
-        return drive_size[drive] == 1023u &&
-               lba == 1022u;
+        return drive_size[drive] == 2815u &&
+               lba == 2814u;
 
     default:
 

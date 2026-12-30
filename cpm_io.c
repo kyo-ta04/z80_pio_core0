@@ -7,6 +7,7 @@
 
 #include "io_shared.h"
 
+#include "cpm_disk_config.h"
 #include "cpm_io.h"
 #include "flp_protocol.h"
 #include "pico.h"
@@ -26,13 +27,11 @@
 #define FDC_STATUS_ERROR 1u
 
 //
-// IBM 3740 floppy geometry.
+// Drive geometry (see cpm_disk_config.h).
 //
 
-#define FDC_DRIVE_COUNT 2u
-#define FDC_TRACK_COUNT 77u
-#define FDC_SECTOR_COUNT 26u
-#define FDC_SECTOR_SIZE 128u
+#define FDC_SECTOR_COUNT CPM_SECTORS_PER_TRACK
+#define FDC_SECTOR_SIZE CPM_SECTOR_SIZE
 
 #define FDC_MEMORY_SIZE 65536u
 
@@ -75,7 +74,7 @@ static inline void fdc_select_drive(uint8_t drive) {
 
     fdc.drive = drive;
 
-    if (drive >= FDC_DRIVE_COUNT) {
+    if (!cpm_drive_valid(drive)) {
 
         fdc_set_error(FLP_ERR_DRIVE);
 
@@ -102,7 +101,7 @@ static uint8_t __time_critical_func(fdc_validate)(
     // 2. Drive validation.
     //
 
-    if (fdc.drive >= FDC_DRIVE_COUNT) {
+    if (!cpm_drive_valid(fdc.drive)) {
 
         return FLP_ERR_DRIVE;
     }
@@ -112,9 +111,21 @@ static uint8_t __time_critical_func(fdc_validate)(
     // Head number is fixed at zero.
     //
 
-    if (fdc.track >= FDC_TRACK_COUNT ||
+    if (fdc.track >= cpm_drive_tracks(fdc.drive) ||
         fdc.sector == 0u ||
         fdc.sector > FDC_SECTOR_COUNT) {
+
+        return FLP_ERR_CHS;
+    }
+
+    //
+    // Drive J's last track is partial.
+    //
+
+    if (fdc.drive == CPM_DRIVE_J &&
+        (uint32_t)fdc.track * FDC_SECTOR_COUNT +
+                (uint32_t)fdc.sector - 1u >=
+            CPM_RAM_DISK_SECTORS) {
 
         return FLP_ERR_CHS;
     }

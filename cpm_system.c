@@ -201,7 +201,7 @@ int cpm_system_main(void) {
 
     bool geometry_ok =
         drive_size[0] == 2047u &&
-        drive_size[1] == 2047u &&
+        drive_size[1] == 5631u &&
         sector_size[0] == 128u &&
         sector_size[1] == 128u;
 
