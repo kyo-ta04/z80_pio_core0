@@ -201,6 +201,7 @@ target_link_libraries(z80_pio_core0
         hardware_clocks
         hardware_pio
         hardware_pwm
+        hardware_vreg
         )
 
 pico_add_extra_outputs(z80_pio_core0)

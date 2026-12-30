@@ -19,6 +19,9 @@
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
 
+#include "hardware/vreg.h"      // ********************
+#include "hardware/clocks.h"    // ********************
+
 #include "tusb.h"
 
 #include "cdc_console.h"
@@ -98,6 +101,13 @@ int cpm_system_main(void) {
 
     z80_gpio_init();
 
+    vreg_set_voltage(VREG_VOLTAGE_1_30);    // ***********
+    sleep_ms(10);                           // ***********
+    set_sys_clock_khz(312000, true);        // ***********
+
+    #define RP2350_CLK 312000
+    set_sys_clock_khz(RP2350_CLK, true); // **********
+    
     //
     // Initialize USB CDC.
     // Wait for terminal connection.
@@ -108,6 +118,9 @@ int cpm_system_main(void) {
     cdc_wait_connected();
 
     printf("\n------ rp2350 start ------\n");
+    printf("RP2350 vreg: 1.3V\n");
+    printf("RP2350 CLK: %.3fMHz\n", RP2350_CLK / 1000.0f);
+    printf("Z80 CLK: %.3fMHz\n",Z80_INITIAL_CLK_HZ / 1000000.0f);
     printf("Z80 CP/M 2.2 System\n");
     printf("System initialization\n");
 
