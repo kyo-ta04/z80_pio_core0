@@ -13,3 +13,6 @@ Disk images in `cpm/` contain third-party software:
 - HI-TECH C Compiler for CP/M-80 (Z80) v3.09. Provided free of charge
   for any use, private or commercial, strictly as-is, with no warranty
   or product support. Copyright remains with HI-TECH Software.
+- `cpm/xr.z80` and `cpm/xs.z80`: XMODEM receive/send for CP/M 2.2
+  using CON:, from mengstr/xmodem80. Copyright 2017 Mats Engstrom,
+  SmallRoomLabs. Licensed under the MIT license.
