@@ -25,4 +25,6 @@ githubリポジトリのダウンロードから、ビルド、ファーム焼�
 * XMODEM送受信`cpm/xr.z80` / `cpm/xs.z80`(mengstr/xmodem80、MIT)を追加。
   CP/M上でアセンブル(SLR Z80ASMで確認)して`XR ファイル名`で受信、
   `XS ファイル名`で送信できる。TeraTermとの間で送受信確認済み
+* ビルド済みファームウェア`z80_pio_core0.uf2`をリポジトリルートに置いた。
+  BOOTSELでマウントしてコピーすれば焼き込める(A/Bイメージは別途`xw`で書く)
 * 第三者ソフトウェアの帰属は[NOTICE.md](NOTICE.md)参照
