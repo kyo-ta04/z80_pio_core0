@@ -25,15 +25,16 @@
 #define FLOPPY_CMD_READ 1
 #define FLOPPY_CMD_WRITE 2
 
-_Static_assert(NUM_DRIVE == 2, "layout expects two drives");
+_Static_assert(NUM_DRIVE == 3, "layout expects three drives");
 _Static_assert(SECTOR_SIZE == 4096u, "work buffer must be 4 KiB");
 _Static_assert(PAGE_SIZE == 256u, "page size must be 256 bytes");
 _Static_assert((SECTOR_SIZE % PAGE_SIZE) == 0, "invalid geometry");
-_Static_assert(DRIVE_A_SIZE + DRIVE_B_SIZE <= FLASH_SIZE, "floppy area exceeds flash");
+_Static_assert(DRIVE_A_SIZE + DRIVE_B_SIZE + DRIVE_C_SIZE <= FLASH_SIZE, "floppy area exceeds flash");
 _Static_assert(DISK_METADATA_SIZE > 0u, "metadata size must be nonzero");
 _Static_assert(DISK_METADATA_SIZE <= SECTOR_SIZE, "metadata area exceeds erase block");
 _Static_assert(DRIVE_A_SIZE > DISK_METADATA_SIZE, "Drive A capacity is too small");
 _Static_assert(DRIVE_B_SIZE > DISK_METADATA_SIZE, "Drive B capacity is too small");
+_Static_assert(DRIVE_C_SIZE > DISK_METADATA_SIZE, "Drive C capacity is too small");
 
 uint32_t sector_size[NUM_DRIVE];
 uint32_t drive_size[NUM_DRIVE];
@@ -65,7 +66,7 @@ static inline int load_command(void) { return __atomic_load_n(&pt->command, __AT
 static inline void store_command(int value) { __atomic_store_n(&pt->command, value, __ATOMIC_RELEASE); }
 
 bool pt_qmi_floppy_init(void) {
-    const uint32_t capacity[NUM_DRIVE] = {DRIVE_A_SIZE, DRIVE_B_SIZE};
+    const uint32_t capacity[NUM_DRIVE] = {DRIVE_A_SIZE, DRIVE_B_SIZE, DRIVE_C_SIZE};
     uint32_t bases[NUM_DRIVE], sizes[NUM_DRIVE];
     uint32_t cursor = FLASH_SIZE;
     if (load_command() != FLOPPY_CMD_NONE)
@@ -130,8 +131,8 @@ static bool valid_request(int drive, uint32_t lba, const uint8_t *buffer) {
 // MODE34 destructive test limits.
 //
 #define M34_FLOPPY_TEST_DRIVE 1
-#define M34_FLOPPY_TEST_BASE 0x00350000u
-#define M34_FLOPPY_TEST_ERASE_ADDR 0x003FF000u
+#define M34_FLOPPY_TEST_BASE 0x002A0000u
+#define M34_FLOPPY_TEST_ERASE_ADDR 0x0034F000u
 
 _Static_assert(FLASH_SIZE == 0x00400000u,
                "MODE34 requires 4 MiB Flash");
@@ -242,9 +243,9 @@ static bool m34_floppy_destructive_allowed(
     uint32_t expected_address;
 
     if (sector_size[pt->drive] == 128u) {
-        expected_address = 0x003FFF00u;
+        expected_address = 0x0034FF00u;
     } else if (sector_size[pt->drive] == 256u) {
-        expected_address = 0x003FFE00u;
+        expected_address = 0x0034FE00u;
     } else {
         return false;
     }
@@ -265,7 +266,7 @@ static bool issue(int command, int drive, uint32_t lba, uint8_t *buffer) {
         if (drive != 1 || lba != 2001u)
             return false;
 
-        if (drive_base[1] != 0x003C0000u ||
+        if (drive_base[1] != 0x002A0000u ||
             sector_size[1] != 128u)
             return false;
     }

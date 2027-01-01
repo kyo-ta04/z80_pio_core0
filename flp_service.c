@@ -84,6 +84,7 @@ bool flp_service_init(void) {
 
     sector_size[0] = FLP_SECTOR_SIZE;
     sector_size[1] = FLP_SECTOR_SIZE;
+    sector_size[2] = FLP_SECTOR_SIZE;
 
     if (!pt_qmi_floppy_init())
         return false;

@@ -234,9 +234,14 @@ static bool bm_is_decimal_string(const char *text) {
 //
 // Maximum logical disk image size.
 //
+static uint32_t bm_drive_capacity(uint32_t drive) {
+    static const uint32_t capacity[NUM_DRIVE] = {
+        DRIVE_A_SIZE, DRIVE_B_SIZE, DRIVE_C_SIZE};
+    return (drive < NUM_DRIVE) ? capacity[drive] : 0u;
+}
+
 static uint32_t bm_max_image_size(uint32_t drive) {
-    uint32_t capacity =
-        (drive == 0u) ? DRIVE_A_SIZE : DRIVE_B_SIZE;
+    uint32_t capacity = bm_drive_capacity(drive);
 
     return ((capacity - DISK_METADATA_SIZE) / DISK_IMAGE_SIZE_UNIT) * DISK_IMAGE_SIZE_UNIT;
 }
@@ -322,6 +327,8 @@ static xs_parse_result_t bm_xs_parse_args(char *text, xs_args_t *args) {
         parsed.drive = 0u;
     else if (strcmp(argv[1], "b") == 0)
         parsed.drive = 1u;
+    else if (strcmp(argv[1], "c") == 0)
+        parsed.drive = 2u;
     else
         return XS_PARSE_ERR_DRIVE;
 
@@ -478,7 +485,7 @@ static bool bm_xs_execute(char *text) {
             vuprintf("Usage: xs drive [SIZE] [FILENAME]\r\n");
             break;
         case XS_PARSE_ERR_DRIVE:
-            vuprintf("ERROR: Drive must be a or b\r\n");
+            vuprintf("ERROR: Drive must be a, b or c\r\n");
             break;
         case XS_PARSE_ERR_SIZE_FORMAT:
             vuprintf("ERROR: SIZE must be decimal\r\n");
@@ -487,11 +494,14 @@ static bool bm_xs_execute(char *text) {
             vuprintf(
                 "ERROR: SIZE out of range\r\n"
                 "Drive A: %lu - %lu bytes\r\n"
-                "Drive B: %lu - %lu bytes\r\n",
+                "Drive B: %lu - %lu bytes\r\n"
+                "Drive C: %lu - %lu bytes\r\n",
                 (unsigned long)DISK_IMAGE_SIZE_UNIT,
                 (unsigned long)bm_max_image_size(0u),
                 (unsigned long)DISK_IMAGE_SIZE_UNIT,
-                (unsigned long)bm_max_image_size(1u));
+                (unsigned long)bm_max_image_size(1u),
+                (unsigned long)DISK_IMAGE_SIZE_UNIT,
+                (unsigned long)bm_max_image_size(2u));
             break;
         case XS_PARSE_ERR_SIZE_ALIGNMENT:
             vuprintf("ERROR: SIZE must be a multiple of %lu\r\n",
@@ -867,10 +877,14 @@ static bool bm_xr_execute(char *text) {
 
         drive = 1u;
 
+    } else if (strcmp(argv[1], "c") == 0) {
+
+        drive = 2u;
+
     } else {
 
         vuprintf(
-            "ERROR: Drive must be a or b\r\n");
+            "ERROR: Drive must be a, b or c\r\n");
 
         return false;
     }
@@ -937,9 +951,7 @@ static bool bm_xr_execute(char *text) {
     //
     if (raw_mode) {
 
-        size = (drive == 0u)
-                   ? DRIVE_A_SIZE
-                   : DRIVE_B_SIZE;
+        size = bm_drive_capacity(drive);
 
     } else {
 
@@ -1331,10 +1343,14 @@ static bool bm_xv_execute(char *text) {
 
         drive = 1u;
 
+    } else if (strcmp(argv[1], "c") == 0) {
+
+        drive = 2u;
+
     } else {
 
         vuprintf(
-            "ERROR: Drive must be a or b\r\n");
+            "ERROR: Drive must be a, b or c\r\n");
 
         return false;
     }
@@ -1403,9 +1419,7 @@ static bool bm_xv_execute(char *text) {
     //
     if (raw_mode) {
 
-        size = (drive == 0u)
-                   ? DRIVE_A_SIZE
-                   : DRIVE_B_SIZE;
+        size = bm_drive_capacity(drive);
 
     } else {
 
@@ -2052,10 +2066,14 @@ static bool bm_xw_execute(char *text) {
 
         drive = 1u;
 
+    } else if (strcmp(argv[1], "c") == 0) {
+
+        drive = 2u;
+
     } else {
 
         vuprintf(
-            "ERROR: Drive must be a or b\r\n");
+            "ERROR: Drive must be a, b or c\r\n");
 
         return false;
     }
@@ -2081,10 +2099,7 @@ static bool bm_xw_execute(char *text) {
     //
     // Determine maximum receive size.
     //
-    uint32_t capacity =
-        (drive == 0u)
-            ? DRIVE_A_SIZE
-            : DRIVE_B_SIZE;
+    uint32_t capacity = bm_drive_capacity(drive);
 
     uint32_t max_size = capacity;
 
@@ -2473,15 +2488,18 @@ static void bm_help(void) {
         "  xs drive [SIZE] [FILENAME]\r\n");
     vuprintf(
         "\r\n"
-        "  drive : a or b\r\n"
+        "  drive : a, b or c\r\n"
         "  SIZE  : Decimal bytes\r\n"
         "    Drive A: %lu - %lu bytes\r\n"
         "    Drive B: %lu - %lu bytes\r\n"
+        "    Drive C: %lu - %lu bytes\r\n"
         "    Multiple of %lu bytes\r\n",
         (unsigned long)DISK_IMAGE_SIZE_UNIT,
         (unsigned long)bm_max_image_size(0u),
         (unsigned long)DISK_IMAGE_SIZE_UNIT,
         (unsigned long)bm_max_image_size(1u),
+        (unsigned long)DISK_IMAGE_SIZE_UNIT,
+        (unsigned long)bm_max_image_size(2u),
         (unsigned long)DISK_IMAGE_SIZE_UNIT);
 
     vuprintf(
@@ -2508,7 +2526,7 @@ static void bm_help(void) {
         "XMODEM transfer:\r\n"
         "  xr drive [raw]\r\n"
         "\r\n"
-        "  drive : a or b\r\n"
+        "  drive : a, b or c\r\n"
         "  No raw: Send image using metadata SIZE\r\n"
         "  raw   : Send entire drive partition\r\n"
         "\r\n"
@@ -2520,7 +2538,7 @@ static void bm_help(void) {
         "XMODEM verify:\r\n"
         "  xv drive [raw]\r\n"
         "\r\n"
-        "  drive : a or b\r\n"
+        "  drive : a, b or c\r\n"
         "  No raw: Verify image using metadata SIZE\r\n"
         "  raw   : Verify entire drive partition\r\n"
         "\r\n"
@@ -2532,7 +2550,7 @@ static void bm_help(void) {
         "XMODEM write:\r\n"
         "  xw drive [raw]\r\n"
         "\r\n"
-        "  drive : a or b\r\n"
+        "  drive : a, b or c\r\n"
         "  No raw: Write image and update metadata\r\n"
         "  raw   : Write entire drive partition\r\n"
         "\r\n"

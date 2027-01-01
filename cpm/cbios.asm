@@ -1,6 +1,6 @@
-; RP2350 CBIOS Ver.0.2 -- CP/M 2.2, 64K
+; RP2350 CBIOS Ver.0.3 -- CP/M 2.2, 64K
 ; Load at FA00H; disk offset 1680H; 6 physical sectors.
-; Drives: A: 256K floppy, B: 650K disk, J: 256K RAM disk.
+; Drives: A: 256K floppy, B:/C: 650K disks, J: 256K RAM disk.
 CCP EQU 0E400H
 BDOS EQU 0EC06H
 BIOS EQU 0FA00H
@@ -31,7 +31,9 @@ CSVB EQU CSVA+16
 ALVA EQU CSVB+16
 ALVB EQU ALVA+31
 ALVJ EQU ALVB+41
-WORKEND EQU ALVJ+16
+CSVC EQU ALVJ+16
+ALVC EQU CSVC+16
+WORKEND EQU ALVC+41
         ORG BIOS
 ; Standard 17-entry jump table
         JP BOOT
@@ -179,13 +181,16 @@ SELDSK:
         LD A,C
         CP 9
         JR Z,SELJ
-        CP 2
+        CP 3
         RET NC
         OUT (FDCD),A
         LD HL,DPHA
         OR A
         RET Z
         LD HL,DPHB
+        DEC A
+        RET Z
+        LD HL,DPHC
         RET
 SELJ:
         OUT (FDCD),A
@@ -235,7 +240,7 @@ SECTXL:
 BOOTMSG:
         DB 0DH,0AH
         DB "64K CP/M 2.2",0DH,0AH
-        DB "RP2350 CBIOS Ver.0.2",0DH,0AH,0
+        DB "RP2350 CBIOS Ver.0.3",0DH,0AH,0
 WBERRMSG:
         DB 0DH,0AH,"WBOOT: Read error, retrying",0DH,0AH,0
 ; Disk headers (mutable scratch words initialized by disk load).
@@ -243,6 +248,8 @@ DPHA:
         DW XLT,0,0,0,DIRBUF,DPBA,CSVA,ALVA
 DPHB:
         DW 0,0,0,0,DIRBUF,DPBB,CSVB,ALVB
+DPHC:
+        DW 0,0,0,0,DIRBUF,DPBB,CSVC,ALVC
 DPHJ:
         DW 0,0,0,0,DIRBUF,DPBJ,0,ALVJ
 ; A: IBM 3740, 77 tracks, 1K blocks, 2 reserved tracks.
@@ -252,7 +259,7 @@ DPBA:
         DW 242,63
         DB 0C0H,0
         DW 16,2
-; B: 650K disk, 200 tracks, 2K blocks, no reserved tracks.
+; B:/C: 650K disk, 200 tracks, 2K blocks, no reserved tracks.
 DPBB:
         DW SPT
         DB 4,15,0

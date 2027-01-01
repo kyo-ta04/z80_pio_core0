@@ -33,14 +33,15 @@
 //
 static const uint32_t drive_capacity[NUM_DRIVE] = {
     DRIVE_A_SIZE,
-    DRIVE_B_SIZE
+    DRIVE_B_SIZE,
+    DRIVE_C_SIZE
 };
 
 //
 // Compile-time configuration checks.
 //
 _Static_assert(
-    NUM_DRIVE == 2u,
+    NUM_DRIVE == 3u,
     "Unsupported drive count");
 
 _Static_assert(

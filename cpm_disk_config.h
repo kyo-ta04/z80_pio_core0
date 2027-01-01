@@ -3,6 +3,7 @@
 //
 // Drive A: 256 KiB virtual floppy on QMI flash (IBM 3740 geometry).
 // Drive B: 650 KB virtual disk on QMI flash (HI-TECH C image).
+// Drive C: 650 KB virtual disk on QMI flash (same geometry as B).
 // Drive J: 256 KiB RAM disk in SRAM (volatile).
 //
 // All drives use 128-byte sectors, 26 sectors per track.
@@ -18,6 +19,7 @@
 
 #define CPM_DRIVE_A 0u
 #define CPM_DRIVE_B 1u
+#define CPM_DRIVE_C 2u
 #define CPM_DRIVE_J 9u
 
 #define CPM_SECTOR_SIZE        128u
@@ -25,6 +27,7 @@
 
 #define CPM_TRACKS_A 77u
 #define CPM_TRACKS_B 200u
+#define CPM_TRACKS_C 200u
 #define CPM_TRACKS_J 79u
 
 #define CPM_RAM_DISK_SIZE (256u * 1024u)
@@ -34,6 +37,7 @@ static inline bool cpm_drive_valid(uint8_t drive) {
 
     return drive == CPM_DRIVE_A ||
            drive == CPM_DRIVE_B ||
+           drive == CPM_DRIVE_C ||
            drive == CPM_DRIVE_J;
 }
 
@@ -46,6 +50,9 @@ static inline uint8_t cpm_drive_tracks(uint8_t drive) {
 
     case CPM_DRIVE_B:
         return CPM_TRACKS_B;
+
+    case CPM_DRIVE_C:
+        return CPM_TRACKS_C;
 
     case CPM_DRIVE_J:
         return CPM_TRACKS_J;

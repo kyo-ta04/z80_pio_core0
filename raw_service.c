@@ -38,8 +38,8 @@
 //
 // Compile-time geometry checks.
 //
-_Static_assert(NUM_DRIVE == 2,
-               "RAW expects two drives");
+_Static_assert(NUM_DRIVE == 3,
+               "RAW expects three drives");
 
 _Static_assert(RAW_BLOCK_SIZE == SECTOR_SIZE,
                "RAW block must match erase sector");
@@ -50,16 +50,22 @@ _Static_assert(DRIVE_A_SIZE >= RAW_BLOCK_SIZE,
 _Static_assert(DRIVE_B_SIZE >= RAW_BLOCK_SIZE,
                "Invalid Drive B size");
 
+_Static_assert(DRIVE_C_SIZE >= RAW_BLOCK_SIZE,
+               "Invalid Drive C size");
+
 _Static_assert(DRIVE_A_SIZE % RAW_BLOCK_SIZE == 0,
                "Invalid Drive A alignment");
 
 _Static_assert(DRIVE_B_SIZE % RAW_BLOCK_SIZE == 0,
                "Invalid Drive B alignment");
 
+_Static_assert(DRIVE_C_SIZE % RAW_BLOCK_SIZE == 0,
+               "Invalid Drive C alignment");
+
 _Static_assert(FLASH_SIZE % RAW_BLOCK_SIZE == 0,
                "Invalid Flash alignment");
 
-_Static_assert(DRIVE_A_SIZE + DRIVE_B_SIZE <= FLASH_SIZE,
+_Static_assert(DRIVE_A_SIZE + DRIVE_B_SIZE + DRIVE_C_SIZE <= FLASH_SIZE,
                "RAW partitions exceed Flash");
 
 _Static_assert(PAGE_SIZE == 256u,
@@ -523,7 +529,7 @@ void raw_test_get_stats(raw_test_stats_t *stats)
 
 #define RAW_M29_TEST_DRIVE 1u
 #define RAW_M29_TEST_OFFSET 0x000AF000u
-#define RAW_M29_TEST_ADDRESS 0x003FF000u
+#define RAW_M29_TEST_ADDRESS 0x0034F000u
 
 _Static_assert(FLASH_SIZE == 0x00400000u,
                "MODE29 requires 4 MiB Flash");
@@ -558,11 +564,13 @@ _Alignas(4)
 //
 static const uint32_t raw_capacity[NUM_DRIVE] = {
     DRIVE_A_SIZE,
-    DRIVE_B_SIZE};
+    DRIVE_B_SIZE,
+    DRIVE_C_SIZE};
 
 static const uint32_t raw_base[NUM_DRIVE] = {
-    FLASH_SIZE - DRIVE_A_SIZE - DRIVE_B_SIZE,
-    FLASH_SIZE - DRIVE_B_SIZE};
+    FLASH_SIZE - DRIVE_A_SIZE - DRIVE_B_SIZE - DRIVE_C_SIZE,
+    FLASH_SIZE - DRIVE_B_SIZE - DRIVE_C_SIZE,
+    FLASH_SIZE - DRIVE_C_SIZE};
 
 //
 // Initialize service.

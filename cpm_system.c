@@ -194,7 +194,7 @@ int cpm_system_main(void) {
     //
     // Confirm floppy geometry.
     //
-    // Both drives must expose the expected 128-byte
+    // All drives must expose the expected 128-byte
     // logical sector geometry. Do not allow Core1
     // to boot CP/M with an incompatible configuration.
     //
@@ -202,8 +202,10 @@ int cpm_system_main(void) {
     bool geometry_ok =
         drive_size[0] == 2047u &&
         drive_size[1] == 5631u &&
+        drive_size[2] == 5631u &&
         sector_size[0] == 128u &&
-        sector_size[1] == 128u;
+        sector_size[1] == 128u &&
+        sector_size[2] == 128u;
 
     printf("Floppy geometry: %s\n",
            geometry_ok ? "PASS" : "FAIL");

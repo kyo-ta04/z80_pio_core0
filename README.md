@@ -14,17 +14,21 @@ githubリポジトリのダウンロードから、ビルド、ファーム焼�
 * RP2350 sysclk 312MHz(コア電圧1.3V)、Z80クロック8.667MHz
   (設定値8.7MHz。9.176MHzは不安定)
 * Bドライブを650KBに拡大し、HI-TECH C Z80 v3.09のイメージ
-  (`cpm/cpm22_htc_650k_B.dsk`)を入れた。モニタの`xw b`で書き込む。
-  パーティション配置が変わるため、ファーム更新後はA/B両イメージの
-  書き直しが必要
+  (`cpm/cpm22_htc_650k_B.dsk`)を入れた。モニタの`xw b`で書き込む
+* CドライブをB:と同じ650KBで増設。空イメージ
+  `cpm/cpm22_650k_blank.dsk`をモニタの`xw c`で書き込む
+  (パーティション配置が変わるため、ファーム更新後はA/B/C全イメージの
+  書き直しが必要)
 * Jドライブに256KB RAMディスク(SRAM上、起動時に初期化、電源OFFで消える)
   を追加。作業はJ:で行い、B:のコンパイラでビルドする使い方を想定
   (ENVIRONはJ:に置き、`HITECH=B:`、`TEMP=J:`)
-* CBIOS Ver.0.2: ドライブ別DPB(A: IBM 3740 / B: 650KB / J: RAM)。
+* CBIOS Ver.0.3: ドライブ別DPB(A: IBM 3740 / B:/C: 650KB / J: RAM)。
   再アセンブルは`cpm/build_cbios.py --patch`
 * XMODEM送受信`cpm/xr.z80` / `cpm/xs.z80`(mengstr/xmodem80、MIT)を追加。
   CP/M上でアセンブル(SLR Z80ASMで確認)して`XR ファイル名`で受信、
   `XS ファイル名`で送信できる。TeraTermとの間で送受信確認済み
+* FORMAT V0.2(`cpm/FORMAT.ASM` / `cpm/FORMAT.COM`): `FORMAT B:` /
+  `FORMAT C:`で650KBドライブのディレクトリを初期化できる
 * ビルド済みファームウェア`z80_pio_core0.uf2`をリポジトリルートに置いた。
-  BOOTSELでマウントしてコピーすれば焼き込める(A/Bイメージは別途`xw`で書く)
+  BOOTSELでマウントしてコピーすれば焼き込める(A/B/Cイメージは別途`xw`で書く)
 * 第三者ソフトウェアの帰属は[NOTICE.md](NOTICE.md)参照

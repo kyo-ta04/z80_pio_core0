@@ -1,10 +1,10 @@
-; FORMAT.COM V0.1 - CP/M 2.2, Intel 8080 ASM
-; B only. Directory initialization, not physical format.
+; FORMAT.COM V0.2 - CP/M 2.2, Intel 8080 ASM
+; B:/C: 650K disks. Directory initialization, not physical format.
         ORG     100H
         LXI     SP,STKTOP
         LXI     D,BANNER
         CALL    PRINT
-; Require exactly B: with optional surrounding spaces.
+; Require exactly B: or C: with optional surrounding spaces.
         LXI     H,80H
         MOV     B,M
         INX     H
@@ -15,7 +15,13 @@
         MOV     A,M
         ANI     0DFH
         CPI     'B'
+        JZ      DRVOK
+        CPI     'C'
         JNZ     USAGE
+DRVOK:  STA     INFOL
+        STA     ASKL
+        SUI     'A'
+        STA     DRIVE
         INX     H
         DCR     B
         MOV     A,M
@@ -36,24 +42,16 @@
         DCX     H
         DCX     H
         SHLD    BIOS
-        CALL    SELB
+        CALL    SELDRV
         MOV     A,H
         ORA     L
         JZ      BADGEO
-        MOV     E,M
+; 650K disks use no sector translation: DPH XLT must be 0.
+        MOV     A,M
         INX     H
-        MOV     D,M
-        XCHG
-        SHLD    XLT
-        MOV     A,H
-        ORA     L
-        JZ      BADGEO
-; Validate the complete translation table.
-        LXI     D,EXXLT
-        MVI     B,26
-        CALL    MATCH
+        ORA     M
         JNZ     BADGEO
-        CALL    SELB
+        CALL    SELDRV
         MOV     A,H
         ORA     L
         JZ      BADGEO
@@ -197,16 +195,18 @@ BCALL:  PUSH    D
         DAD     D
         POP     D
         PCHL
-SELB:   LXI     B,1     ; C=drive B, E=0 (first select)
+SELDRV: LDA     DRIVE
+        MOV     C,A     ; C=drive, E=0 (first select)
+        MVI     B,0
         LXI     D,0
         MVI     A,27
         JMP     BCALL
-; Re-select B before EVERY transfer. Track 2, logical 0..15.
-SETUP:  CALL    SELB
+; Re-select drive before EVERY transfer. Track 0, logical 0..15.
+SETUP:  CALL    SELDRV
         MOV     A,H
         ORA     L
         JZ      SETBAD
-        LXI     B,2
+        LXI     B,0
         MVI     A,30    ; SETTRK
         CALL    BCALL
         LDA     SECNO
@@ -214,8 +214,7 @@ SETUP:  CALL    SELB
         JNC     SETBAD
         MOV     C,A
         MVI     B,0
-        LHLD    XLT
-        XCHG
+        LXI     D,0     ; no translation table
         MVI     A,48    ; SECTRAN
         CALL    BCALL
         MOV     A,H
@@ -270,27 +269,28 @@ DECON:  POP     PSW
         MOV     E,A
         MVI     C,2
         JMP     5
-EXDPB:  DB      26,0,3,7,0,242,0,63,0,0C0H,0,16,0,2,0
-EXXLT:  DB      1,7,13,19,25,5,11,17,23,3,9,15,21
-        DB      2,8,14,20,26,6,12,18,24,4,10,16,22
-BANNER: DB      13,10,'CP/M Directory Formatter V0.1',13,10,'$'
-INFO:   DB      'Drive B: 64 entries, 16 sectors',13,10
+; DPB: SPT26 BSH4 BLM15 EXM0 DSM324 DRM63 AL0C0 CKS16 OFF0
+EXDPB:  DB      26,0,4,15,0,44H,1,63,0,0C0H,0,16,0,0,0
+BANNER: DB      13,10,'CP/M Directory Formatter V0.2',13,10,'$'
+INFO:   DB      'Drive '
+INFOL:  DB      '?: 64 entries, 16 sectors',13,10
         DB      'Before format:',13,10,'$'
 ME5:    DB      'E5 entries: $'
 MFF:    DB      13,10,'FF entries: $'
 MOTH:   DB      13,10,'Other     : $'
-ASK:    DB      13,10,'Format drive B: (Y/N)? $'
+ASK:    DB      13,10,'Format drive '
+ASKL:   DB      '?: (Y/N)? $'
 WRMSG:  DB      13,10,'Formatting directory...',13,10,'$'
 VRMSG:  DB      'Verifying directory...',13,10,'$'
 OKMSG:  DB      'FORMAT: PASS',13,10,'$'
-USEMSG: DB      'Usage: FORMAT B:',13,10,'$'
+USEMSG: DB      'Usage: FORMAT B: or FORMAT C:',13,10,'$'
 GEOERR: DB      'ERROR: BIOS/geometry mismatch',13,10,'$'
 RDMSG:  DB      'ERROR: directory read',13,10,'$'
 WERR:   DB      'ERROR: directory write',13,10,'$'
 VERR:   DB      'ERROR: verify mismatch',13,10,'$'
 CANMSG: DB      13,10,'Cancelled',13,10,'$'
 BIOS:   DW      0
-XLT:    DW      0
+DRIVE:  DB      1
 SECNO:  DB      0
 CNT5:   DB      0
 CNTF:   DB      0

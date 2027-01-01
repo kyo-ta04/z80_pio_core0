@@ -24,21 +24,24 @@
 //
 
 #if defined(USE_STUB)
-#define FLASH_SIZE          0x20000u    // 128kB
-#define NUM_DRIVE   2
+#define FLASH_SIZE          0x30000u    // 192kB
+#define NUM_DRIVE   3
 #define DRIVE_A_SIZE    0x10000u    // 64kB
 #define DRIVE_B_SIZE    0x10000u    // 64kB
+#define DRIVE_C_SIZE    0x10000u    // 64kB
 #else
 #define FLASH_SIZE          0x400000u  // 4 MiB
 //
 // pseudo floppy disk parameters
 //
-#define NUM_DRIVE   2
+#define NUM_DRIVE   3
 #define DRIVE_A_SIZE    0x40000u    // 256kB
 // Drive B holds a 650KB (665600 byte) CP/M disk image.
 // The partition is rounded up to 704KiB to leave room for
 // the metadata area at its end.
 #define DRIVE_B_SIZE    0xB0000u    // 704kB partition, 650KB image
+// Drive C: same 650KB geometry as drive B.
+#define DRIVE_C_SIZE    0xB0000u    // 704kB partition, 650KB image
 #endif
 
 #define SECTOR_SIZE         0x1000u    // 4 KiB
