@@ -103,9 +103,10 @@ int cpm_system_main(void) {
 
     vreg_set_voltage(VREG_VOLTAGE_1_30);    // ***********
     sleep_ms(10);                           // ***********
-    set_sys_clock_khz(312000, true);        // ***********
-
-    #define RP2350_CLK 312000
+//    set_sys_clock_khz(312000, true);        // ***********
+//    #define RP2350_CLK 400000
+    #define RP2350_CLK 360000
+//    #define RP2350_CLK 312000
     set_sys_clock_khz(RP2350_CLK, true); // **********
     
     //
